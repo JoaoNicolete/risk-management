@@ -20,6 +20,8 @@
 #  index_transactions_on_user_id_and_transaction_date  (user_id,transaction_date)
 #
 class Transaction < ApplicationRecord
+  validates :transaction_id, :merchant_id, :user_id, :card_number, :transaction_date, :transaction_amount, presence: true
+
   scope :by_user_id, ->(user_id) {
     where(user_id:)
   }
