@@ -52,10 +52,26 @@ RSpec.describe TransactionsController, type: :controller do
     end
 
     context 'when the transaction is above the threshold' do
-      it 'rejects if transaction amount is above threshold' do
-        post :create, params: valid_attributes.merge(transaction_amount: 2000)
-        json = JSON.parse(response.body)
-        expect(json['recommendation']).to eq('reject')
+      context 'when the user had exceeded the limit before' do
+        before do
+          Transaction.create!(valid_attributes.merge(transaction_amount: 5000))
+        end
+
+        it 'rejects if transaction amount is above threshold' do
+          post :create, params: valid_attributes
+          expect(parsed_response['recommendation']).to eq('reject')
+        end
+      end
+
+      context 'when this transaction exceeds the limit per day' do
+        before do
+          Transaction.create!(valid_attributes.merge(transaction_amount: 3000))
+        end
+
+        it 'rejects if transaction amount is above threshold' do
+          post :create, params: valid_attributes.merge(transaction_amount: 3000)
+          expect(parsed_response['recommendation']).to eq('reject')
+        end
       end
     end
   end

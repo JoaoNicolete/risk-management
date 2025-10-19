@@ -6,6 +6,9 @@ class TransactionValidator
     :user_had_chargeback?
   ].freeze
 
+  THRESHOLD = 5000
+  THRESHOLD_PERIOD = 1.day
+
   def initialize(transaction)
     @transaction = transaction
   end
@@ -21,12 +24,11 @@ class TransactionValidator
   private
 
   def amount_above_threshold?
-    threshold = 1000
-    period = 1.hour.ago
-    recent_high = Transaction.where(user_id: @transaction.user_id)
-                             .where('transaction_date > ?', period)
-                             .exists?(['transaction_amount > ?', threshold])
-    @transaction.transaction_amount > threshold || recent_high
+    amount_spent_in_the_day = Transaction.by_user_id(@transaction.user_id)
+                                         .where('transaction_date > ?', THRESHOLD_PERIOD.ago)
+                                         .sum(:transaction_amount)
+
+    @transaction.transaction_amount + amount_spent_in_the_day >= THRESHOLD
   end
 
   def user_had_chargeback?

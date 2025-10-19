@@ -14,5 +14,12 @@
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #
+# Indexes
+#
+#  index_transactions_on_user_id_and_transaction_date  (user_id,transaction_date)
+#
 class Transaction < ApplicationRecord
+  scope :by_user_id, ->(user_id) {
+    where(user_id:)
+  }
 end
