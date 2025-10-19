@@ -2,6 +2,15 @@
 
 This project is a Ruby on Rails API for anti-fraud transaction analysis.
 
+## Contact Information
+- Name: João Pedro Nicolete Melo
+- Email: joao.nicoletem@gmail.com
+- Linkedin: https://www.linkedin.com/in/joao-nicolete/
+
+## Theoretical questions
+
+Refer to this [file](questions.md) for the answers for the theoretical questions.
+
 ## Features
 - Receives transaction data via REST endpoint
 - Approves or rejects transactions based on:
@@ -53,11 +62,7 @@ Example response:
 }
 ```
 
-## Development Best Practices
-- Use `.tool-versions` for consistent Ruby/Rails versions
-- Use environment variables for sensitive data
-- Write tests for new features
+## Run tests
+- Run `bundle exec rspec`
 
 ---
-
-For questions, contact the project maintainer.
