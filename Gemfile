@@ -66,3 +66,5 @@ group :development do
   # gem "spring"
 end
 
+
+gem "rspec-rails", "~> 7.1", :groups => [:development, :test]
