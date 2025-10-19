@@ -16,6 +16,11 @@ class TransactionsController < ApplicationController
       transaction_id: transaction.transaction_id,
       recommendation:
     }
+  rescue => e
+    Rails.logger.error("Transaction error: #{e.class} - #{e.message}\n#{e.backtrace.join("\n")}")
+    render json: {
+      error: e.message
+    }, status: :internal_server_error
   end
 
   private

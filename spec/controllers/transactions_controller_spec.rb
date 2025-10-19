@@ -16,6 +16,10 @@ RSpec.describe TransactionsController, type: :controller do
     let(:transaction_amount) { 100 }
     let(:parsed_response) { JSON.parse(response.body) }
 
+    before do
+      Rails.cache.clear
+    end
+
     context 'when the transaction is valid' do
       it 'recommends to approve' do
         post :create, params: valid_attributes
@@ -38,7 +42,6 @@ RSpec.describe TransactionsController, type: :controller do
 
     context 'when user has done too many requests in a roll' do
       before do
-        Rails.cache.clear
         5.times do |i|
           post :create, params: valid_attributes.merge(transaction_id: 12350 + i)
           expect(response).to have_http_status(:success)
@@ -75,6 +78,21 @@ RSpec.describe TransactionsController, type: :controller do
           post :create, params: valid_attributes
           expect(parsed_response['recommendation']).to eq('reject')
         end
+      end
+    end
+
+    context 'when an unexpected error occurs' do
+      let(:validator_double) { instance_double(TransactionValidator) }
+
+      before do
+        allow(TransactionValidator).to receive(:new).and_return(validator_double)
+        allow(validator_double).to receive(:should_approve?).and_raise('Unexpected failure')
+      end
+
+      it 'returns error json and status 500' do
+        post :create, params: valid_attributes
+        expect(response).to have_http_status(:internal_server_error)
+        expect(parsed_response['error']).to eq('Unexpected failure')
       end
     end
   end
