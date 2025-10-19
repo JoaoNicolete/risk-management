@@ -11,7 +11,7 @@ class TransactionsController < ApplicationController
   def create
     transaction = Transaction.new(transaction_params)
     recommendation = recommend_transaction(transaction)
-    transaction.save if recommendation == 'approve'
+    transaction.save! if recommendation == 'approve'
     render json: {
       transaction_id: transaction.transaction_id,
       recommendation:

@@ -4,7 +4,7 @@ RSpec.describe TransactionsController, type: :controller do
   describe 'POST #create' do
     let(:valid_attributes) do
       {
-        transaction_id: 12345,
+        transaction_id:,
         merchant_id: 1,
         user_id: 1,
         card_number: '411111******1111',
@@ -14,6 +14,7 @@ RSpec.describe TransactionsController, type: :controller do
       }
     end
     let(:transaction_amount) { 100 }
+    let(:transaction_id) { 12345 }
     let(:parsed_response) { JSON.parse(response.body) }
 
     before do
@@ -93,6 +94,16 @@ RSpec.describe TransactionsController, type: :controller do
         post :create, params: valid_attributes
         expect(response).to have_http_status(:internal_server_error)
         expect(parsed_response['error']).to eq('Unexpected failure')
+      end
+    end
+
+    context 'when a param is null' do
+      let(:transaction_id) { nil }
+
+      it 'returns error json and status 500' do
+        post :create, params: valid_attributes
+        expect(response).to have_http_status(:internal_server_error)
+        expect(parsed_response['error']).to eq("Validation failed: Transaction can't be blank")
       end
     end
   end
