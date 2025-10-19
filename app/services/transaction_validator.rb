@@ -2,8 +2,8 @@
 
 class TransactionValidator
   REJECTION_RULES = [
-    :amount_above_threshold?,
-    :user_had_chargeback?
+    :user_had_chargeback?,
+    :amount_above_threshold?
   ].freeze
 
   THRESHOLD = 5000

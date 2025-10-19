@@ -16,6 +16,7 @@
 #
 # Indexes
 #
+#  index_transactions_on_user_id_and_has_cbk           (user_id,has_cbk)
 #  index_transactions_on_user_id_and_transaction_date  (user_id,transaction_date)
 #
 class Transaction < ApplicationRecord
