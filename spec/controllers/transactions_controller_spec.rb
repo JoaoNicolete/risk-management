@@ -9,10 +9,11 @@ RSpec.describe TransactionsController, type: :controller do
         user_id: 1,
         card_number: '411111******1111',
         transaction_date: Time.now,
-        transaction_amount: 100,
+        transaction_amount:,
         device_id: 1
       }
     end
+    let(:transaction_amount) { 100 }
     let(:parsed_response) { JSON.parse(response.body) }
 
     context 'when the transaction is valid' do
@@ -57,19 +58,21 @@ RSpec.describe TransactionsController, type: :controller do
           Transaction.create!(valid_attributes.merge(transaction_amount: 5000))
         end
 
-        it 'rejects if transaction amount is above threshold' do
+        it 'recommends the reject' do
           post :create, params: valid_attributes
           expect(parsed_response['recommendation']).to eq('reject')
         end
       end
 
       context 'when this transaction exceeds the limit per day' do
+        let(:transaction_amount) { 3000 }
+
         before do
-          Transaction.create!(valid_attributes.merge(transaction_amount: 3000))
+          Transaction.create!(valid_attributes)
         end
 
-        it 'rejects if transaction amount is above threshold' do
-          post :create, params: valid_attributes.merge(transaction_amount: 3000)
+        it 'recommends the reject' do
+          post :create, params: valid_attributes
           expect(parsed_response['recommendation']).to eq('reject')
         end
       end
