@@ -2,7 +2,6 @@
 
 class TransactionValidator
   REJECTION_RULES = [
-    :too_many_recent_transactions?,
     :amount_above_threshold?,
     :user_had_chargeback?
   ].freeze
@@ -20,13 +19,6 @@ class TransactionValidator
   end
 
   private
-
-  def too_many_recent_transactions?
-    recent_count = Transaction.where(user_id: @transaction.user_id)
-                              .where('transaction_date > ?', 1.minute.ago)
-                              .count
-    recent_count >= 3
-  end
 
   def amount_above_threshold?
     threshold = 1000

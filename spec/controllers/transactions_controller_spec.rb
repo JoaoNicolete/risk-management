@@ -13,35 +13,50 @@ RSpec.describe TransactionsController, type: :controller do
         device_id: 1
       }
     end
+    let(:parsed_response) { JSON.parse(response.body) }
 
-    it 'approves a valid transaction' do
-      post :create, params: valid_attributes
-      expect(response).to have_http_status(:success)
-      json = JSON.parse(response.body)
-      expect(json['recommendation']).to eq('approve')
-      expect(json['transaction_id']).to eq(valid_attributes[:transaction_id])
-    end
-
-    it 'rejects if user had chargeback before' do
-      Transaction.create!(valid_attributes.merge(has_cbk: true))
-      post :create, params: valid_attributes.merge(transaction_id: 12346)
-      json = JSON.parse(response.body)
-      expect(json['recommendation']).to eq('reject')
-    end
-
-    it 'rejects if too many transactions in a row' do
-      3.times do |i|
-        Transaction.create!(valid_attributes.merge(transaction_id: 12350 + i, transaction_date: Time.now))
+    context 'when the transaction is valid' do
+      it 'recommends to approve' do
+        post :create, params: valid_attributes
+        expect(response).to have_http_status(:success)
+        expect(parsed_response['recommendation']).to eq('approve')
+        expect(parsed_response['transaction_id']).to eq(valid_attributes[:transaction_id])
       end
-      post :create, params: valid_attributes.merge(transaction_id: 12360)
-      json = JSON.parse(response.body)
-      expect(json['recommendation']).to eq('reject')
     end
 
-    it 'rejects if transaction amount is above threshold' do
-      post :create, params: valid_attributes.merge(transaction_amount: 2000)
-      json = JSON.parse(response.body)
-      expect(json['recommendation']).to eq('reject')
+    context 'when user had a chargeback before' do
+      before do
+        Transaction.create!(valid_attributes.merge(has_cbk: true))
+      end
+
+      it 'recommends to reject' do
+        post :create, params: valid_attributes.merge(transaction_id: 12346)
+        expect(parsed_response['recommendation']).to eq('reject')
+      end
+    end
+
+    context 'when user has done too many requests in a roll' do
+      before do
+        Rails.cache.clear
+        5.times do |i|
+          post :create, params: valid_attributes.merge(transaction_id: 12350 + i)
+          expect(response).to have_http_status(:success)
+        end
+      end
+
+      it 'recommends to reject' do
+        post :create, params: valid_attributes.merge(transaction_id: 12360)
+        expect(parsed_response['recommendation']).to eq('reject')
+        expect(parsed_response['transaction_id']).to eq(12360)
+      end
+    end
+
+    context 'when the transaction is above the threshold' do
+      it 'rejects if transaction amount is above threshold' do
+        post :create, params: valid_attributes.merge(transaction_amount: 2000)
+        json = JSON.parse(response.body)
+        expect(json['recommendation']).to eq('reject')
+      end
     end
   end
 end

@@ -1,9 +1,13 @@
 # frozen_string_literal: true
 
 class TransactionsController < ApplicationController
+  rate_limit to: 5, within: 1.minute,
+    by: -> { params[:user_id] },
+    with: -> { rate_limit_exceeded },
+    only: :create
+
   skip_before_action :verify_authenticity_token
 
-  # POST /transactions
   def create
     transaction = Transaction.new(transaction_params)
     recommendation = recommend_transaction(transaction)
@@ -15,6 +19,13 @@ class TransactionsController < ApplicationController
   end
 
   private
+
+  def rate_limit_exceeded
+    render json: {
+      transaction_id: params[:transaction_id].to_i,
+      recommendation: 'reject'
+    }
+  end
 
   def transaction_params
     params.permit(:transaction_id, :merchant_id, :user_id, :card_number, :transaction_date, :transaction_amount,
