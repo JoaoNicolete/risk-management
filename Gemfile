@@ -68,3 +68,11 @@ end
 
 
 gem "rspec-rails", "~> 7.1", :groups => [:development, :test]
+
+gem "rubocop", "~> 1.81", :group => :development
+
+gem "annotate", "~> 3.2", :group => :development
+
+gem "rubocop-rails", "~> 2.33", :group => :development
+gem "rubocop-rspec", "~> 3.7", :group => :development
+gem "rubocop-rspec_rails", "~> 2.31", :group => :development
